@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeekPatrol — лёгкий вход в мир ИИ</title>
+<meta name="description" content="Устанавливаю ИИ-агента на базе Hermes на ваш компьютер. Он обучен офисной работе и аналитике и берёт рутину на себя. Windows и macOS, фиксированная цена.">
+<meta property="og:title" content="GeekPatrol — лёгкий вход в мир ИИ">
+<meta property="og:description" content="ИИ-агент на вашем компьютере, обученный офисной работе и аналитике. Установлю и настрою под ваши задачи.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="og.png">
+<meta name="theme-color" content="#0e1410">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbfbfa; --bg-soft:#f4f5f2; --surface:#fff; --surface-2:#f5f6f4;
+  --border:#e7e8e3; --border-strong:#d5d7d1;
+  --ink:#14171c; --muted:#5c6470; --faint:#8a919c;
+  --accent:#fd6a02; --accent-strong:#e05e00; --accent-text:#c85000;
+  --accent-soft:rgba(253,106,2,.10); --amber:#fdba74;
+  --dark:#0e1410; --dark-2:#121a15; --dark-border:#223028; --dark-ink:#eef3ef; --dark-muted:#9fb0a6;
+  --radius:14px; --radius-lg:20px; --maxw:1140px;
+  --font-head:'Space Grotesk',system-ui,sans-serif;
+  --font-body:'Manrope',system-ui,sans-serif;
+  --font-mono:ui-monospace,'SF Mono','Cascadia Code','JetBrains Mono',Consolas,monospace;
+  --shadow:0 24px 48px -34px rgba(20,23,28,.35);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.eyebrow{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text)}
+.section{padding:100px 0}
+.section-head{max-width:700px;margin-bottom:52px}
+.section-head .num{font-family:var(--font-mono);font-size:12.5px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase}
+.section-head h2{font-family:var(--font-head);font-weight:700;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.025em;margin-top:10px;text-wrap:balance}
+.section-head p{color:var(--muted);margin-top:14px;font-size:17px;max-width:580px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--font-body);font-weight:700;font-size:15px;padding:13px 22px;border-radius:12px;border:1px solid transparent;cursor:pointer;line-height:1;transition:background .15s,border-color .15s,color .15s,transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 24px -14px rgba(253,106,2,.9)}
+.btn-primary:hover{background:var(--accent-strong);box-shadow:0 14px 28px -14px rgba(224,94,0,.9)}
+.btn-ghost{border-color:var(--border-strong);color:var(--ink);background:transparent}
+.btn-ghost:hover{border-color:var(--muted)}
+.btn-sm{padding:10px 16px;font-size:14px;border-radius:10px}
+.btn-lg{padding:16px 28px;font-size:16px}
+.arrow{transition:transform .18s}
+.btn:hover .arrow{transform:translateX(3px)}
+
+/* progress + nav */
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:100;transition:width .1s linear}
+header{position:sticky;top:0;z-index:60;background:rgba(251,251,250,.72);backdrop-filter:blur(14px) saturate(160%);border-bottom:1px solid transparent;transition:border-color .25s,background .25s}
+header.scrolled{border-bottom-color:var(--border);background:rgba(251,251,250,.92)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;height:68px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{height:34px;width:auto}
+.brand .wm{font-family:var(--font-head);font-weight:700;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+.brand .wm span{color:var(--accent)}
+.links{display:flex;align-items:center;gap:2px}
+.links a{font-size:14.5px;font-weight:600;color:var(--muted);padding:8px 12px;border-radius:9px;transition:color .15s,background .15s}
+.links a:hover{color:var(--ink);background:var(--bg-soft)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.burger{display:none;width:42px;height:42px;border:1px solid var(--border-strong);border-radius:10px;background:transparent;cursor:pointer;padding:0}
+.burger span{display:block;width:16px;height:1.6px;background:var(--ink);margin:3.5px auto;border-radius:2px;transition:transform .2s,opacity .2s}
+.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.mobile{display:none;position:absolute;left:0;right:0;top:68px;background:var(--bg);border-bottom:1px solid var(--border);padding:12px 24px 20px}
+.mobile.open{display:block}
+.mobile a{display:block;padding:12px 0;font-weight:600;border-bottom:1px solid var(--border);font-size:15px}
+.mobile .btn{margin-top:16px;width:100%;border-bottom:none}
+
+/* hero */
+.hero{position:relative;background:var(--dark);color:var(--dark-ink);overflow:hidden;padding:84px 0 0}
+.hero::before{content:'';position:absolute;inset:-40% 0 auto 30%;height:120%;background:radial-gradient(closest-side,rgba(253,106,2,.22),transparent 72%);pointer-events:none}
+.hero::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(120% 80% at 50% 0%,#000 30%,transparent 78%);pointer-events:none}
+.hero-in{position:relative;z-index:1;display:grid;grid-template-columns:1.06fr .94fr;gap:64px;align-items:center;padding-bottom:84px}
+.hero .eyebrow{color:var(--amber)}
+.hero h1{font-family:var(--font-head);font-weight:700;font-size:clamp(42px,5.8vw,68px);line-height:1.02;letter-spacing:-.03em;margin-top:16px;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero .lede{color:var(--dark-muted);font-size:18.5px;line-height:1.62;margin:24px 0 32px;max-width:520px}
+.rot{display:inline-block;color:var(--dark-ink);font-weight:700;border-bottom:1.5px solid rgba(253,186,116,.5);transition:opacity .22s}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .btn-ghost{border-color:var(--dark-border);color:var(--dark-ink)}
+.hero .btn-ghost:hover{border-color:var(--dark-muted);background:rgba(255,255,255,.04)}
+.trust{display:flex;gap:20px;flex-wrap:wrap;margin-top:34px;padding-top:26px;border-top:1px solid var(--dark-border)}
+.trust span{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--dark-muted)}
+.trust i{width:6px;height:6px;border-radius:50%;background:var(--amber);flex-shrink:0}
+
+.agent{background:var(--dark-2);border:1px solid var(--dark-border);border-radius:var(--radius-lg);box-shadow:0 60px 90px -50px rgba(0,0,0,.85);overflow:hidden}
+.agent-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--dark-border);font-family:var(--font-mono);font-size:12px;color:var(--dark-muted);letter-spacing:.05em}
+.live{width:7px;height:7px;border-radius:50%;background:#4fc763;box-shadow:0 0 0 0 rgba(79,199,99,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(79,199,99,0)}100%{box-shadow:0 0 0 0 rgba(79,199,99,0)}}
+.agent-body{padding:8px 0}
+.trow{display:flex;align-items:center;gap:12px;padding:13px 18px;font-size:14.5px;color:var(--dark-muted);transition:color .3s,background .3s}
+.trow .box{width:18px;height:18px;border-radius:6px;border:1.5px solid #35463c;flex-shrink:0;display:grid;place-items:center;font-size:11px;color:transparent;transition:all .25s}
+.trow .txt{flex:1;transition:color .3s}
+.trow .meta{font-family:var(--font-mono);font-size:11.5px;color:#5d6f65;letter-spacing:.03em}
+.trow.run{background:rgba(253,106,2,.07);color:var(--dark-ink)}
+.trow.run .box{border-color:var(--accent);border-style:dashed;animation:spin 1.4s linear infinite}
+.trow.done .box{border-color:rgba(253,106,2,.55);color:var(--amber);background:rgba(253,106,2,.12)}
+.trow.done .txt{color:var(--dark-muted);text-decoration:line-through;text-decoration-color:rgba(159,176,166,.35)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.agent-foot{padding:14px 18px;border-top:1px solid var(--dark-border);display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:11.5px;color:var(--dark-muted)}
+.bar{flex:1;height:3px;border-radius:99px;background:#223028;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s ease}
+
+.marquee{border-top:1px solid var(--dark-border);border-bottom:1px solid var(--dark-border);overflow:hidden;background:#0b110d;padding:14px 0;position:relative;z-index:1}
+.marquee-track{display:flex;width:max-content;animation:slide 38s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track span{font-family:var(--font-mono);font-size:13px;color:#6d7f75;padding:0 22px;white-space:nowrap;letter-spacing:.04em}
+.marquee-track span::after{content:'·';color:var(--accent);margin-left:22px}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* versus */
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.vcard{border-radius:var(--radius-lg);padding:34px 32px}
+.vcard h3{font-family:var(--font-head);font-size:19px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.vcard ul{list-style:none}
+.vcard li{display:flex;gap:12px;padding:12px 0;font-size:15px;line-height:1.5;border-bottom:1px solid var(--border);color:var(--muted)}
+.vcard li:last-child{border-bottom:none;padding-bottom:0}
+.vcard .ico{font-family:var(--font-mono);font-weight:700;flex-shrink:0;font-size:12px;padding-top:4px}
+.bad{background:var(--bg-soft);border:1px solid var(--border)}
+.bad .ico{color:var(--faint)}
+.good{background:var(--dark);border:1px solid var(--dark-border);color:var(--dark-ink)}
+.good h3{color:var(--amber)}
+.good li{color:var(--dark-muted);border-bottom-color:var(--dark-border)}
+.good .ico{color:var(--amber)}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cell{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px 26px;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .25s}
+.cell:hover{border-color:var(--border-strong);transform:translateY(-3px);box-shadow:var(--shadow)}
+.cell::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(253,106,2,.10),transparent 65%);pointer-events:none}
+.cell:hover::before{opacity:1}
+.cell .glyph{font-family:var(--font-mono);font-size:11.5px;color:var(--accent-text);letter-spacing:.08em;text-transform:uppercase}
+.cell h3{font-family:var(--font-head);font-size:18px;font-weight:600;margin:14px 0 8px;position:relative}
+.cell p{color:var(--muted);font-size:14.5px;line-height:1.55;position:relative}
+.cell.wide{grid-column:span 2}
+.cell.full{grid-column:1/-1;background:var(--dark);border-color:var(--dark-border);color:var(--dark-ink);display:flex;justify-content:space-between;align-items:center;gap:28px}
+.cell.full h3{color:var(--amber);margin-top:10px}
+.cell.full p{color:var(--dark-muted);max-width:560px}
+.cell.full .glyph{color:#8fa89b}
+.toggle-demo{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:12px;color:var(--dark-muted);flex-shrink:0}
+.switch{width:44px;height:24px;border-radius:99px;background:rgba(253,106,2,.25);border:1px solid rgba(253,106,2,.5);position:relative;cursor:pointer;transition:background .2s;padding:0}
+.switch i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--amber);transition:transform .2s}
+.switch[aria-pressed="true"]{background:var(--accent)}
+.switch[aria-pressed="true"] i{transform:translateX(20px);background:#fff}
+
+/* ── чат vs агент ── */
+.cmp{position:relative;background:var(--dark);color:var(--dark-ink);padding:96px 0;overflow:hidden}
+.cmp::before{content:'';position:absolute;inset:-30% -10% auto 55%;height:110%;background:radial-gradient(closest-side,rgba(253,106,2,.16),transparent 70%);pointer-events:none}
+.cmp::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(100% 70% at 50% 0%,#000 20%,transparent 80%);pointer-events:none}
+.cmp .wrap{position:relative;z-index:1}
+.cmp-head{max-width:730px;margin-bottom:44px}
+.cmp-head .tag{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+.cmp-head h2{font-family:var(--font-head);font-size:clamp(30px,4.4vw,46px);line-height:1.06;letter-spacing:-.03em;margin-top:14px;text-wrap:balance}
+.cmp-head h2 em{font-style:normal;color:var(--amber)}
+.cmp-head p{color:var(--dark-muted);margin-top:16px;font-size:17px;max-width:610px}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.cc{position:relative;border-radius:var(--radius-lg);padding:30px 28px;border:1px solid var(--dark-border);background:rgba(255,255,255,.02)}
+.cc.ag{background:linear-gradient(170deg,#152019,#0f1712);border-color:#2c4034;box-shadow:0 40px 70px -50px rgba(0,0,0,.9)}
+.cc .lab{display:flex;align-items:center;gap:9px;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7f9188}
+.cc .lab i{width:6px;height:6px;border-radius:50%;background:#5b6d62;flex-shrink:0}
+.cc.ag .lab{color:var(--amber)}
+.cc.ag .lab i{background:var(--accent);box-shadow:0 0 0 4px rgba(253,106,2,.14)}
+.cc h3{font-family:var(--font-head);font-size:20px;font-weight:600;margin:12px 0 18px;letter-spacing:-.02em;color:#e6ece7}
+.cc.ag h3{color:#fff}
+.cc ul{list-style:none}
+.cc li{display:flex;gap:11px;padding:11px 0;font-size:14.8px;line-height:1.5;color:var(--dark-muted);border-bottom:1px solid rgba(255,255,255,.06)}
+.cc li:last-child{border-bottom:none}
+.cc li b{font-family:var(--font-mono);font-size:12px;flex-shrink:0;padding-top:2px;color:#66786d}
+.cc.ag li b{color:var(--amber)}
+.cc.ag li{color:#c6d4cb}
+.cc .res{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08);font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#6f8178}
+.cc.ag .res{color:var(--amber)}
+.same{margin-top:16px;border:1px solid var(--dark-border);border-radius:var(--radius-lg);background:rgba(10,16,12,.62);padding:26px 28px}
+.same-h{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.same-h span{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7f9188;white-space:nowrap}
+.same-h q{font-style:normal;font-size:15.5px;color:#e6ece7;font-weight:600;quotes:none}
+.same-row{display:grid;grid-template-columns:92px 1fr auto;gap:18px;align-items:baseline;padding:14px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14.8px;color:var(--dark-muted)}
+.same-row .who{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#6f8178}
+.same-row .t{font-family:var(--font-mono);font-size:12.5px;color:#7f9188;white-space:nowrap}
+.same-row.good{color:#dce7e0}
+.same-row.good .who,.same-row.good .t{color:var(--amber)}
+.cmp-line{margin-top:34px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-family:var(--font-head);font-size:clamp(19px,2.4vw,26px);font-weight:600;letter-spacing:-.02em}
+.cmp-line s{text-decoration:none;color:var(--dark-muted)}
+.cmp-line b{color:var(--amber)}
+.cmp-line i{width:44px;height:1px;background:var(--accent);flex-shrink:0}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.step{position:relative;padding-top:26px;border-top:2px solid var(--border)}
+.step::before{content:'';position:absolute;top:-2px;left:0;width:0;height:2px;background:var(--accent);transition:width .8s ease}
+.step.in::before{width:100%}
+.step .n{font-family:var(--font-mono);font-size:12px;color:var(--accent-text);letter-spacing:.08em}
+.step h3{font-family:var(--font-head);font-size:17px;font-weight:600;margin:10px 0 6px}
+.step p{color:var(--muted);font-size:14.5px;line-height:1.55}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.plan{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:34px 32px 32px;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .25s,transform .2s}
+.plan:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.plan .os{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.plan h3{font-family:var(--font-head);font-size:20px;font-weight:600;margin-top:8px}
+.price{display:flex;align-items:baseline;gap:10px;margin:20px 0 4px;flex-wrap:wrap}
+.price b{font-family:var(--font-head);font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.price span{font-size:13.5px;color:var(--muted)}
+.plan .note{font-size:13.5px;color:var(--faint);margin-bottom:22px}
+.plan ul{list-style:none;margin-bottom:26px;flex:1}
+.plan li{display:flex;gap:10px;padding:9px 0;font-size:14.8px;color:var(--ink);border-bottom:1px dashed var(--border)}
+.plan li:last-child{border-bottom:none}
+.plan li::before{content:'✓';color:var(--accent);font-weight:800;flex-shrink:0}
+.plan .btn{width:100%}
+.plan.featured{background:var(--dark);border-color:var(--dark-border);color:var(--dark-ink);box-shadow:0 30px 60px -40px rgba(14,20,16,.9)}
+.plan.featured .os{color:#8fa89b}
+.plan.featured .note{color:var(--dark-muted)}
+.plan.featured li{color:var(--dark-muted);border-bottom-color:var(--dark-border)}
+.plan.featured .price span{color:var(--dark-muted)}
+.pill{position:absolute;top:22px;right:22px;font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:#fff;padding:5px 10px;border-radius:99px}
+.price-foot{margin-top:22px;font-size:13.5px;color:var(--faint);display:flex;gap:8px;align-items:flex-start}
+.price-foot::before{content:'↳';color:var(--accent)}
+
+/* day */
+.day-split{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch}
+.pts{display:flex;flex-direction:column;gap:12px}
+.pt{display:flex;gap:16px;padding:22px 24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);transition:border-color .2s,transform .2s}
+.pt:hover{border-color:var(--border-strong);transform:translateX(3px)}
+.pt .k{font-family:var(--font-mono);font-size:12px;color:var(--accent);padding-top:4px}
+.pt h3{font-family:var(--font-head);font-size:17px;font-weight:600}
+.pt p{color:var(--muted);font-size:14.5px;margin-top:4px;line-height:1.5}
+.day{background:var(--dark);border-radius:var(--radius-lg);padding:32px 30px;color:var(--dark-ink);display:flex;flex-direction:column}
+.day .t{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:14px}
+.day-row{padding:16px 0;border-top:1px solid var(--dark-border)}
+.day-row .h{font-family:var(--font-mono);font-size:12px;color:#7f9188}
+.day-row p{font-size:14.5px;margin-top:6px;color:var(--dark-muted);line-height:1.55}
+.day-row.hi p{color:var(--dark-ink)}
+
+/* faq */
+.faq{max-width:800px}
+details{border-bottom:1px solid var(--border)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:22px 0;font-family:var(--font-head);font-weight:600;font-size:16.5px;transition:color .15s}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--accent-text)}
+summary .plus{font-family:var(--font-mono);font-size:20px;color:var(--accent);transition:transform .22s;line-height:1;flex-shrink:0}
+details[open] summary .plus{transform:rotate(45deg)}
+details .a{color:var(--muted);padding:0 0 22px;font-size:15px;max-width:660px;line-height:1.65}
+
+/* cta */
+.cta{position:relative;background:var(--dark);border-radius:24px;padding:72px 48px;text-align:center;overflow:hidden;color:var(--dark-ink)}
+.cta::before{content:'';position:absolute;inset:-50% 20% auto;height:120%;background:radial-gradient(closest-side,rgba(253,106,2,.3),transparent 70%);pointer-events:none}
+.cta::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(80% 100% at 50% 100%,#000,transparent 75%);pointer-events:none}
+.cta > *{position:relative;z-index:1}
+.cta h2{font-family:var(--font-head);font-size:clamp(26px,3.6vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.12;text-wrap:balance}
+.cta p{color:var(--dark-muted);margin:16px auto 30px;max-width:540px;font-size:16.5px}
+.cta-meta{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:30px;font-family:var(--font-mono);font-size:12px;color:#7f9188;letter-spacing:.03em}
+.cta-meta span{display:flex;align-items:center;gap:7px}
+.cta-meta i{width:5px;height:5px;border-radius:50%;background:var(--amber)}
+
+/* footer */
+footer{border-top:1px solid var(--border);background:var(--bg-soft);padding:56px 0 28px;margin-top:100px}
+.f-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;margin-bottom:44px}
+.f-brand img{height:40px;width:auto;margin-bottom:14px}
+.f-brand p{color:var(--muted);font-size:14px;max-width:280px;line-height:1.6}
+.f-col h4{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:14px;font-weight:600}
+.f-col a,.f-col span{display:block;color:var(--muted);font-size:14px;padding:6px 0;transition:color .15s}
+.f-col a:hover{color:var(--accent-text)}
+.f-bottom{border-top:1px solid var(--border);padding-top:22px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--faint)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(20px);transition:opacity .65s cubic-bezier(.22,.61,.36,1),transform .65s cubic-bezier(.22,.61,.36,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.07s}.rv.d2{transition-delay:.14s}.rv.d3{transition-delay:.21s}.rv.d4{transition-delay:.28s}
+
+@media (max-width:980px){
+  .hero-in{grid-template-columns:1fr;gap:48px;padding-bottom:64px}
+  .cmp{padding:68px 0}
+  .cmp-grid{grid-template-columns:1fr;gap:14px}
+  .same{padding:22px 20px}
+  .same-row{grid-template-columns:1fr;gap:6px}
+  .same-row .t{justify-self:start}
+  .cc{padding:26px 22px}
+  .hero .lede{max-width:none}
+  .versus,.plans,.day-split{grid-template-columns:1fr}
+  .bento{grid-template-columns:repeat(2,1fr)}
+  .cell.wide{grid-column:span 2}
+  .cell.full{flex-direction:column;align-items:flex-start;gap:18px}
+  .steps{grid-template-columns:1fr 1fr;gap:26px}
+  .f-grid{grid-template-columns:1fr 1fr;gap:32px}
+  .section{padding:72px 0}
+}
+@media (max-width:1024px){
+  .links{display:none}
+  .burger{display:block}
+}
+@media (max-width:640px){
+  .links{display:none}
+  .burger{display:block}
+  .nav-right .btn{display:none}
+  .section{padding:60px 0}
+  .hero{padding-top:56px}
+  .bento{grid-template-columns:1fr}
+  .cell.wide{grid-column:span 1}
+  .steps{grid-template-columns:1fr}
+  .plan{padding:28px 22px}
+  .cta{padding:48px 22px}
+  .f-grid{grid-template-columns:1fr}
+  footer{margin-top:60px}
+  .price b{font-size:40px}
+  .versus .vcard,.day,.pt{padding:26px 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .marquee-track{animation:none}
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* ── первый экран: гора расходится по скроллу (копия для показа) ── */
+#gateRoot{position:relative;height:250vh}
+#gateStage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
+#gateStage > .hero{width:100%;max-height:100vh;overflow:hidden}
+#gateOv{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+#gateOv .half{position:absolute;top:0;height:100%;width:50.15%;
+  background-image:url(mountain.jpg);background-repeat:no-repeat;background-size:200% 100%;
+  will-change:transform;backface-visibility:hidden}
+#gateOv .l{left:0;background-position:0% 50%}
+#gateOv .r{right:0;background-position:100% 50%}
+#gateOv .hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);
+  font:600 11px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;
+  color:#eef3ef;text-shadow:0 1px 12px rgba(0,0,0,.7);text-align:center}
+#gateOv .hint::after{content:"";display:block;width:1px;height:26px;margin:10px auto 0;
+  background:linear-gradient(#eef3ef,transparent);animation:gpBob 1.8s ease-in-out infinite}
+@keyframes gpBob{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(6px);opacity:.35}}
+#gateOv .edge{position:absolute;inset:0;
+  background:radial-gradient(120% 90% at 50% 55%, rgba(0,0,0,0) 40%, rgba(14,20,16,.55) 100%)}
+@media (max-width:700px){#gateRoot{height:200vh}}
+@media (prefers-reduced-motion:reduce){
+  #gateRoot{height:auto}#gateStage{position:relative;height:auto}#gateOv{display:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header id="hdr">
+  <div class="wrap nav">
+    <a href="index.html#top" class="brand" aria-label="GeekPatrol — на главную">
+      <img src="logo.png" alt="">
+      <span class="wm">Geek<span>Patrol</span></span>
+    </a>
+    <nav class="links" aria-label="Основная навигация">
+      <a href="index.html#why">Зачем</a>
+      <a href="index.html#caps">Возможности</a>
+      <a href="index.html#cmp">Чат или агент</a>
+      <a href="index.html#process">Процесс</a>
+      <a href="index.html#pricing">Цены</a>
+      <a href="index.html#faq">Вопросы</a>
+    </nav>
+    <div class="nav-right">
+      <a class="btn btn-primary btn-sm" href="https://t.me/GeekPatrolRU" target="_blank" rel="noopener">Установить агента</a>
+      <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="mobile" id="mobile">
+    <a href="index.html#why">Зачем</a>
+    <a href="index.html#caps">Возможности</a>
+    <a href="index.html#cmp">Чат или агент</a>
+    <a href="index.html#process">Процесс</a>
+    <a href="index.html#pricing">Цены</a>
+    <a href="index.html#faq">Вопросы</a>
+    <a class="btn btn-primary" href="https://t.me/GeekPatrolRU" target="_blank" rel="noopener">Установить агента</a>
+  </div>
+</header>
+
+<main id="top">
+
+<div id="gateRoot"><div id="gateStage">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="rv">
+        <div class="eyebrow">// ИИ-агент на базе Hermes</div>
+        <h1>Лёгкий вход<br>в мир <em>ИИ</em></h1>
+        <p class="lede">Ставлю на ваш компьютер ИИ-агента, обученного офисной работе и аналитике. Он берёт на себя <span class="rot" id="rot">сводки по таблицам</span> — а вам не нужно ничему учиться.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="https://t.me/GeekPatrolRU" target="_blank" rel="noopener">Установить агента <span class="arrow">→</span></a>
+          <a class="btn btn-ghost btn-lg" href="index.html#caps">Что он умеет</a>
+        </div>
+        <div class="trust">
+          <span><i></i> Windows и macOS</span>
+          <span><i></i> Настраиваю под ваши задачи</span>
+          <span><i></i> Оплата по ЮKassa</span>
+        </div>
+      </div>
+
+      <div class="agent rv d1" aria-hidden="true">
+        <div class="agent-head"><span class="live"></span> agent · офис-ассистент · сегодня</div>
+        <div class="agent-body" id="tasks">
+          <div class="trow"><span class="box">✓</span><span class="txt">Свести таблицу продаж за ноябрь</span><span class="meta">xlsx</span></div>
+          <div class="trow"><span class="box">✓</span><span class="txt">Черновики ответов на 5 писем</span><span class="meta">mail</span></div>
+          <div class="trow"><span class="box">✓</span><span class="txt">Разложить файлы по папкам</span><span class="meta">fs</span></div>
+          <div class="trow"><span class="box">✓</span><span class="txt">Собрать выводы для отчёта</span><span class="meta">doc</span></div>
+        </div>
+        <div class="agent-foot">
+          <span id="cnt">4 / 4</span>
+          <span class="bar"><i id="bar" style="width:100%"></i></span>
+          <span id="state">готово</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="mq">
+        <span>свести таблицу</span><span>ответить на письма</span><span>подготовить отчёт</span><span>разложить файлы</span><span>найти информацию</span><span>сделать сводку</span><span>проверить договор</span><span>собрать данные</span>
+      </div>
+    </div>
+  </section>
+  <div id="gateOv" aria-hidden="true">
+    <div class="half l"></div>
+    <div class="half r"></div>
+    <div class="edge"></div>
+    <div class="hint">крути вниз</div>
+  </div>
+</div></div>
+  <!-- WHY -->
+  <section class="section" id="why">
+    <div class="wrap">
+      <div class="section-head rv">
+        <div class="num">01 — зачем это</div>
+        <h2>Учиться ИИ не нужно</h2>
+        <p>Чтобы начать пользоваться ИИ, не нужны курсы, промпты и месяцы практики. Агент уже обучен — остаётся только установить.</p>
+      </div>
+      <div class="versus">
+        <div class="vcard bad rv">
+          <h3><span class="ico">✕</span> Обычный путь</h3>
+          <ul>
+            <li><span class="ico">01</span> Месяцы курсов и теории, чтобы только начать</li>
+            <li><span class="ico">02</span> Подписки на десяток разных сервисов</li>
+            <li><span class="ico">03</span> Непонятно, с чего начать и что вообще можно</li>
+            <li><span class="ico">04</span> Результат — только тексты в чате</li>
+          </ul>
+        </div>
+        <div class="vcard good rv d1">
+          <h3><span class="ico">✓</span> С GeekPatrol</h3>
+          <ul>
+            <li><span class="ico">01</span> Агент уже обучен офисной работе и аналитике</li>
+            <li><span class="ico">02</span> Один агент вместо кучи сервисов</li>
+            <li><span class="ico">03</span> Работает на вашем компьютере сразу после установки</li>
+            <li><span class="ico">04</span> Настраиваю под то, что нужно именно вам</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPS -->
+  <section class="section" id="caps" style="background:var(--bg-soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="wrap">
+      <div class="section-head rv">
+        <div class="num">02 — возможности</div>
+        <h2>Что агент берёт на себя</h2>
+        <p>Офисная работа и аналитика — то, на чём он обучен. Рутина уходит агенту, вам остаётся результат.</p>
+      </div>
+      <div class="bento">
+        <div class="cell wide spot rv"><div class="glyph">01 — документы</div><h3>Документы и письма</h3><p>Пишет, правит и отвечает: тексты, письма, объявления, договоры. Черновик готов к вашей правке, а не к переписыванию.</p></div>
+        <div class="cell spot rv d1"><div class="glyph">02 — данные</div><h3>Таблицы</h3><p>Сводит и считает: выжимки, сравнения, простые расчёты.</p></div>
+        <div class="cell spot rv d2"><div class="glyph">03 — аналитика</div><h3>Отчёты</h3><p>Собирает данные и делает выводы, а не просто текст.</p></div>
+        <div class="cell spot rv"><div class="glyph">04 — поиск</div><h3>Информация</h3><p>Находит, структурирует и сводит данные из файлов и открытых источников.</p></div>
+        <div class="cell wide spot rv d1"><div class="glyph">05 — рутина</div><h3>Повторяющиеся задачи</h3><p>Работа с файлами, программами и шаблонами: то, что вы делаете каждый день и каждый раз вручную.</p></div>
+        <div class="cell full rv">
+          <div>
+            <div class="glyph">06 — контроль</div>
+            <h3>Вы видите каждое действие</h3>
+            <p>Агент работает на вашем компьютере, а не где-то в облаке. Любую задачу можно остановить одной кнопкой — и вы сразу видите, что он делает.</p>
+          </div>
+          <div class="toggle-demo">
+            <button class="switch" id="sw" aria-pressed="true" aria-label="Остановить агента"><i></i></button>
+            <span id="swTxt">агент работает</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAT vs AGENT -->
+  <section class="cmp" id="cmp">
+    <div class="wrap">
+      <div class="cmp-head rv">
+        <div class="tag">// разница, которую видно в первый день</div>
+        <h2>Чат <em>отвечает</em>.<br>Агент — <em>делает</em>.</h2>
+        <p>Это два разных опыта: как спросить совета у знакомого и как отдать задачу сотруднику. Чат — консультант. Агент GeekPatrol — сотрудник.</p>
+      </div>
+      <div class="cmp-grid">
+        <div class="cc chat rv">
+          <div class="lab"><i></i> обычный чат</div>
+          <h3>Отвечает текстом</h3>
+          <ul>
+            <li><b>✕</b> Данные таскаете руками: скопировать туда, вставить обратно</li>
+            <li><b>✕</b> Не видит ваши файлы, таблицы и почту — только то, что вы вставили</li>
+            <li><b>✕</b> Каждый раз объясняете контекст заново</li>
+            <li><b>✕</b> На выходе абзац текста, которому ещё надо найти место</li>
+            <li><b>✕</b> Закрыли вкладку — забыл всё</li>
+          </ul>
+          <div class="res">итог: совет</div>
+        </div>
+        <div class="cc ag rv d1">
+          <div class="lab"><i></i> агент geekpatrol</div>
+          <h3>Делает задачу</h3>
+          <ul>
+            <li><b>✓</b> Работает там, где лежат данные — на вашем компьютере</li>
+            <li><b>✓</b> Сам открывает файлы, таблицы, письма и нужные программы</li>
+            <li><b>✓</b> Помнит ваши папки, шаблоны и правила — контекст не повторяете</li>
+            <li><b>✓</b> На выходе готовый файл: таблица, отчёт, черновик письма</li>
+            <li><b>✓</b> Повторяющуюся задачу можно поставить на расписание</li>
+          </ul>
+          <div class="res">итог: готовый результат</div>
+        </div>
+      </div>
+
+      <div class="same rv">
+        <div class="same-h">
+          <span>одна задача — два пути</span>
+          <q>«Сведи продажи за ноябрь из трёх файлов и сделай выжимку»</q>
+        </div>
+        <div class="same-row">
+          <span class="who">в чате</span>
+          <span>Открыть файлы, скопировать данные в чат (часть не влезет), получить текст, вручную собрать таблицу.</span>
+          <span class="t">≈ 40 минут</span>
+        </div>
+        <div class="same-row good">
+          <span class="who">с агентом</span>
+          <span>Одна фраза — агент открывает файлы, сводит их и кладёт готовый файл рядом.</span>
+          <span class="t">≈ 5 минут на проверку</span>
+        </div>
+      </div>
+
+      <div class="cmp-line rv">
+        <s>Чат — консультант</s><i></i><b>Агент — сотрудник</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="section" id="process">
+    <div class="wrap">
+      <div class="section-head rv">
+        <div class="num">03 — как это работает</div>
+        <h2>Четыре шага до вашего ИИ</h2>
+        <p>Обычно всё занимает один визит: установка, настройка и первый рабочий день вместе с вами.</p>
+      </div>
+      <div class="steps">
+        <div class="step rv"><div class="n">01</div><h3>Заявка</h3><p>Пишете в Telegram, рассказываете о своих задачах.</p></div>
+        <div class="step rv d1"><div class="n">02</div><h3>Установка</h3><p>Ставлю агента на ваш компьютер — Windows или Mac.</p></div>
+        <div class="step rv d2"><div class="n">03</div><h3>Настройка</h3><p>Обучаю под вашу офисную работу и аналитику.</p></div>
+        <div class="step rv d3"><div class="n">04</div><h3>Работа</h3><p>Агент берёт рутину на себя, вы контролируете результат.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section" id="pricing" style="background:var(--bg-soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="wrap">
+      <div class="section-head rv">
+        <div class="num">04 — цены</div>
+        <h2>Один агент, две платформы</h2>
+        <p>Фиксированная цена за установку и настройку — без доплат в процессе.</p>
+      </div>
+      <div class="plans">
+        <div class="plan rv">
+          <div class="os">Windows</div>
+          <h3>ИИ-агент на Windows</h3>
+          <div class="price"><b>6 500 ₽</b><span>за установку и настройку</span></div>
+          <div class="note">разово, без подписки</div>
+          <ul>
+            <li>Установка агента на ваш ПК</li>
+            <li>Обучение под офисную работу и аналитику</li>
+            <li>Настройка под ваши задачи</li>
+            <li>Инструкция: как ставить задачи</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://t.me/GeekPatrolRU" target="_blank" rel="noopener">Заказать установку</a>
+        </div>
+        <div class="plan featured rv d1">
+          <span class="pill">чаще выбирают</span>
+          <div class="os">macOS</div>
+          <h3>ИИ-агент на Mac</h3>
+          <div class="price"><b>8 500 ₽</b><span>за установку и настройку</span></div>
+          <div class="note">разово, без подписки</div>
+          <ul>
+            <li>Установка агента на ваш Mac</li>
+            <li>Обучение под офисную работу и аналитику</li>
+            <li>Настройка под ваши задачи</li>
+            <li>Инструкция: как ставить задачи</li>
+          </ul>
+          <a class="btn btn-primary" href="https://t.me/GeekPatrolRU" target="_blank" rel="noopener">Заказать установку <span class="arrow">→</span></a>
+        </div>
+      </div>
+      <div class="price-foot rv">Дообучение под специфичные задачи и сложные интеграции — по запросу, цена по договорённости.</div>
+    </div>
+  </section>
+
+  <!-- DAY -->
+  <section class="section" id="day">
+    <div class="wrap">
+      <div class="section-head rv">
+        <div class="num">05 — почему GeekPatrol</div>
+        <h2>Почему со мной просто</h2>
+      </div>
+      <div class="day-split">
+        <div class="pts">
+          <div class="pt rv"><span class="k">01</span><div><h3>Не нужно учиться</h3><p>Агент уже обучен — вы получаете результат, а не домашку и курсы.</p></div></div>
+          <div class="pt rv d1"><span class="k">02</span><div><h3>Под ваши задачи</h3><p>Настраиваю на офисную работу и аналитику, а не «на всё подряд».</p></div></div>
+          <div class="pt rv d2"><span class="k">03</span><div><h3>Честная цена и чек</h3><p>6 500 ₽ или 8 500 ₽, работаю как ИП, оплата по ЮKassa — без сюрпризов.</p></div></div>
+        </div>
+        <div class="day rv d1">
+          <div class="t">Один день с агентом</div>
+          <div class="day-row"><span class="h">9:00 · без агента</span><p>Открываете почту, вручную сводите таблицу, пишете ответы, ищете файлы.</p></div>
+          <div class="day-row hi"><span class="h">9:00 · с агентом</span><p>Сводка по таблице готова, ответы на письма — в черновиках, файлы разложены. Вы проверяете и отправляете.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" style="background:var(--bg-soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="wrap">
+      <div class="section-head rv">
+        <div class="num">06 — вопросы</div>
+        <h2>Частые вопросы</h2>
+      </div>
+      <div class="faq rv">
+        <details>
+          <summary>Я совсем новичок в ИИ — мне подойдёт? <span class="plus">+</span></summary>
+          <div class="a">Да, это как раз наш случай. Ничего изучать не нужно: агент уже настроен, я показываю, как им пользоваться, и помогаю на первых шагах.</div>
+        </details>
+        <details>
+          <summary>Чем это лучше обычного чата вроде ChatGPT? <span class="plus">+</span></summary>
+          <div class="a">Чат только отвечает текстом. Агент выполняет действия на вашем компьютере: работает с файлами, таблицами, письмами и программами. И он настроен под ваши задачи, а не «отвечает на всё подряд».</div>
+        </details>
+        <details>
+          <summary>Нужен ли мощный компьютер? <span class="plus">+</span></summary>
+          <div class="a">Обычного современного компьютера или Mac достаточно. Точные требования подскажу после разбора ваших задач.</div>
+        </details>
+        <details>
+          <summary>Как проходит установка? <span class="plus">+</span></summary>
+          <div class="a">Удалённо или с выездом — как удобнее. Договариваемся в Telegram, установка и настройка занимают обычно один визит.</div>
+        </details>
+        <details>
+          <summary>Мои данные в безопасности? <span class="plus">+</span></summary>
+          <div class="a">Агент работает у вас на компьютере, вы видите каждое его действие и можете остановить в любой момент. Что делать с данными — решаете вы.</div>
+        </details>
+        <details>
+          <summary>Что происходит после установки? <span class="plus">+</span></summary>
+          <div class="a">Я показываю, как ставить агенту задачи, и остаюсь на связи. Если понадобится донастроить под новые задачи — помогу.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="cta rv">
+        <h2>Готовы завести личного ИИ-сотрудника?</h2>
+        <p>Напишите в Telegram — обсудим ваши задачи, и я подскажу, что агент сможет взять на себя в вашем случае.</p>
+        <a class="btn btn-primary btn-lg" href="https://t.me/GeekPatrolRU" target="_blank" rel="noopener">@GeekPatrolRU — написать <span class="arrow">→</span></a>
+        <div class="cta-meta">
+          <span><i></i> Telegram: @GeekPatrolRU</span>
+          <span><i></i> Оплата: ЮKassa</span>
+          <span><i></i> Windows 6 500 ₽ · Mac 8 500 ₽</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div class="f-brand">
+        <img src="logo.png" alt="GeekPatrol">
+        <p>Лёгкий вход в мир ИИ: ставлю и настраиваю ИИ-агента, который забирает офисную рутину.</p>
+      </div>
+      <div class="f-col">
+        <h4>Разделы</h4>
+        <a href="index.html#why">Зачем это</a>
+        <a href="index.html#caps">Возможности</a>
+        <a href="index.html#pricing">Цены</a>
+        <a href="index.html#faq">Вопросы</a>
+      </div>
+      <div class="f-col">
+        <h4>Связь</h4>
+        <a href="https://t.me/GeekPatrolRU" target="_blank" rel="noopener">Telegram-канал</a>
+        <a href="https://t.me/GeekPatrolPay_BOT" target="_blank" rel="noopener">Оплата ЮKassa</a>
+        <span>Windows 6 500 ₽</span>
+        <span>macOS 8 500 ₽</span>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <span>© <span id="year"></span> GeekPatrol · ИП</span>
+      <span>ИИ-агенты и компьютерная помощь</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  var pbar = document.getElementById('progress'), hdr = document.getElementById('hdr');
+  function onScroll(){
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    pbar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+    hdr.classList.toggle('scrolled', window.scrollY > 8);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  var burger = document.getElementById('burger'), mob = document.getElementById('mobile');
+  burger.addEventListener('click', function(){
+    var open = mob.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  [].forEach.call(mob.querySelectorAll('a'), function(a){
+    a.addEventListener('click', function(){
+      mob.classList.remove('open');
+      burger.setAttribute('aria-expanded','false');
+    });
+  });
+
+  if('IntersectionObserver' in window && !reduce){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.14, rootMargin:'0px 0px -40px 0px'});
+    [].forEach.call(document.querySelectorAll('.rv, .step'), function(el){ io.observe(el); });
+  } else {
+    [].forEach.call(document.querySelectorAll('.rv, .step'), function(el){ el.classList.add('in'); });
+  }
+
+  [].forEach.call(document.querySelectorAll('.spot'), function(card){
+    card.addEventListener('mousemove', function(e){
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  var rot = document.getElementById('rot');
+  var words = ['сводки по таблицам','ответы на письма','подготовку отчётов','разбор файлов','поиск информации'];
+  if(rot && !reduce){
+    var wi = 0;
+    setInterval(function(){
+      wi = (wi + 1) % words.length;
+      rot.style.opacity = 0;
+      setTimeout(function(){ rot.textContent = words[wi]; rot.style.opacity = 1; }, 240);
+    }, 3400);
+  }
+
+  var rows = [].slice.call(document.querySelectorAll('#tasks .trow'));
+  var cnt = document.getElementById('cnt'), abar = document.getElementById('bar'), state = document.getElementById('state');
+  function reset(){
+    rows.forEach(function(r){ r.classList.remove('run','done'); });
+    cnt.textContent = '0 / ' + rows.length;
+    abar.style.width = '0%';
+    state.textContent = 'работаю';
+  }
+  function cycle(){
+    reset();
+    var step = 0;
+    (function next(){
+      if(step >= rows.length){
+        state.textContent = 'готово';
+        setTimeout(cycle, 2600);
+        return;
+      }
+      var r = rows[step];
+      r.classList.add('run');
+      setTimeout(function(){
+        r.classList.remove('run');
+        r.classList.add('done');
+        step++;
+        cnt.textContent = step + ' / ' + rows.length;
+        abar.style.width = (step / rows.length * 100) + '%';
+        next();
+      }, 850);
+    })();
+  }
+  if(rows.length && !reduce){ setTimeout(cycle, 1200); }
+
+  var sw = document.getElementById('sw'), swTxt = document.getElementById('swTxt');
+  if(sw){
+    sw.addEventListener('click', function(){
+      var on = sw.getAttribute('aria-pressed') === 'true';
+      sw.setAttribute('aria-pressed', on ? 'false' : 'true');
+      swTxt.textContent = on ? 'агент остановлен' : 'агент работает';
+    });
+  }
+
+  var mq = document.getElementById('mq');
+  if(mq){ mq.innerHTML += mq.innerHTML; }
+})();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var ov=document.getElementById('gateOv');
+  if(!ov) return;
+  var l=ov.querySelector('.l'), r=ov.querySelector('.r'), hint=ov.querySelector('.hint');
+  var root=document.getElementById('gateRoot');
+  if(!root) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ ov.style.display='none'; return; }
+  var m=/#p=([\d.]+)/.exec(location.hash), forced=m?parseFloat(m[1]):null;   // отладка кадров
+  var my=/#y=(\d+)/.exec(location.hash);
+  if(my){ setTimeout(function(){ window.scrollTo(0, parseInt(my[1],10)); upd(); }, 300); }
+  function ease(t){ return 1-Math.pow(1-t,3); }
+  var done=false;
+  function upd(){
+    var dist=Math.max(1, root.offsetHeight - innerHeight);
+    var p = forced!==null ? forced : Math.min(1, Math.max(0, -root.getBoundingClientRect().top / dist));
+    var e=ease(p);
+    l.style.transform='translate3d('+(-102*e).toFixed(2)+'%,0,0)';
+    r.style.transform='translate3d('+( 102*e).toFixed(2)+'%,0,0)';
+    if(hint) hint.style.opacity=Math.max(0,1-p*3).toFixed(2);
+    if(!done && p>=0.995){ done=true; ov.style.display='none'; }
+    else if(done && p<0.98){ done=false; ov.style.display=''; }
+  }
+  addEventListener('scroll', upd, {passive:true});
+  addEventListener('resize', upd);
+  upd();
+});
+</script>
+</body>
+</html>
